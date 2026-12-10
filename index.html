@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Factorial · Generador de fondos IA</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --panel: #f7f7f8;
+    --line: #e4e4e7;
+    --text: #18181b;
+    --muted: #71717a;
+    --accent: #e51943;
+    --accent-soft: #fde8ec;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 24px 20px 40px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 24px; }
+  .group { padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .group-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 10px; }
+  .group-title { font-weight: 600; font-size: 14px; }
+  .group-hint { color: var(--muted); font-size: 12px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--text);
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all .12s ease;
+    font-family: inherit;
+  }
+  .chip:hover { border-color: #a1a1aa; }
+  .chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  textarea {
+    width: 100%;
+    min-height: 64px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    font-family: inherit;
+    font-size: 13px;
+    resize: vertical;
+  }
+  textarea:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+  .result {
+    margin-top: 24px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px;
+  }
+  .result-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; flex-wrap: wrap; }
+  .result-title { font-weight: 600; }
+  #prompt { white-space: pre-wrap; line-height: 1.55; font-size: 13px; margin: 0; }
+  .btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    border: none;
+    border-radius: 8px;
+    padding: 9px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    text-decoration: none;
+    display: inline-block;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-secondary { background: #fff; color: var(--text); border: 1px solid var(--line); }
+  .btn-ghost { background: transparent; color: var(--muted); padding: 9px 10px; }
+  .history { margin-top: 28px; }
+  .history h2 { font-size: 15px; margin: 0 0 10px; }
+  .h-item {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .h-text { flex: 1; font-size: 12px; color: var(--muted); line-height: 1.45; max-height: 3.2em; overflow: hidden; }
+  .h-date { font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .empty { color: var(--muted); font-size: 12px; }
+  .toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: var(--text); color: #fff; padding: 8px 14px; border-radius: 8px;
+    font-size: 13px; opacity: 0; transition: opacity .2s; pointer-events: none;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Generador de fondos IA</h1>
+  <p class="sub">Elige las opciones, copia el prompt y pégalo en Gemini.</p>
+
+  <div id="groups"></div>
+
+  <div class="group">
+    <div class="group-head"><span class="group-title">Notas extra</span><span class="group-hint">opcional · se añade al final del prompt</span></div>
+    <textarea id="notas" placeholder="Ej.: suelo de microcemento, cuadro abstracto en la pared del fondo…"></textarea>
+  </div>
+
+  <div class="result">
+    <div class="result-head">
+      <span class="result-title">Prompt</span>
+      <div class="btns">
+        <button class="btn btn-ghost" id="reset">Reiniciar</button>
+        <a class="btn btn-secondary" id="save" href="https://app.notion.com/p/4325e6e051ee818e884eef4d43817f97" target="_blank" rel="noopener">Guardar en histórico ↗</a>
+        <button class="btn btn-primary" id="copy">Copiar prompt</button>
+      </div>
+    </div>
+    <p id="prompt"></p>
+  </div>
+
+  <div class="history">
+    <h2>Últimos prompts copiados</h2>
+    <div id="history"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const GROUPS = [
+  { id: "espacio", title: "Espacio", multi: false, def: "Casa", options: {
+    "Casa": "a bright contemporary home living room",
+    "Estudio": "a minimalist creative studio",
+    "Oficina": "a modern open-plan office",
+    "Loft": "an industrial-chic loft",
+    "Sala de reuniones": "a modern meeting room"
+  }},
+  { id: "amplitud", title: "Amplitud", multi: false, def: "Profunda", options: {
+    "Íntima": "a compact and intimate space",
+    "Media": "a medium-sized room with moderate depth",
+    "Profunda": "a very deep space with a strong sense of depth and a receding background"
+  }},
+  { id: "ventanas", title: "Ventanas", multi: true, hint: "puedes elegir varias", def: ["Izquierda"], options: {
+    "Izquierda": "left side",
+    "Derecha": "right side",
+    "Fondo": "back wall",
+    "Ninguna": ""
+  }},
+  { id: "elementos", title: "Elementos", multi: true, hint: "puedes elegir varios", def: [], options: {
+    "Plantas": "a few subtle green plants (not dominant)",
+    "Lámpara roja de diseño": "a red designer lamp as the only color accent",
+    "Estantería": "a light wooden bookshelf",
+    "Sofá": "a neutral-toned sofa",
+    "Mesa de madera": "a light oak wooden table"
+  }},
+  { id: "luz", title: "Luz", multi: false, def: "Mañana", options: {
+    "Mañana": "soft morning daylight",
+    "Mediodía": "bright neutral midday daylight",
+    "Atardecer": "warm golden-hour light",
+    "Nublado": "soft diffused overcast light"
+  }},
+  { id: "altura", title: "Cámara · altura", multi: false, def: "Ojos 1.6 m", options: {
+    "Baja 1 m": "low camera height around 1 m",
+    "Ojos 1.6 m": "eye-level camera around 1.6 m",
+    "Alta 2 m": "high camera around 2 m looking slightly down"
+  }},
+  { id: "focal", title: "Cámara · focal", multi: false, def: "35 mm", options: {
+    "24 mm": "24mm lens",
+    "35 mm": "35mm lens",
+    "50 mm": "50mm lens"
+  }},
+  { id: "plano", title: "Plano", multi: false, def: "Frontal", options: {
+    "Frontal": "frontal symmetrical one-point perspective",
+    "Ligero ángulo izq": "camera angled slightly to the left",
+    "Ligero ángulo der": "camera angled slightly to the right"
+  }},
+  { id: "desenfoque", title: "Desenfoque del fondo", multi: false, def: "Cero desenfoque", options: {
+    "Cero desenfoque": "Deep depth of field, everything in sharp focus, no background blur",
+    "f/1.8": "Shallow depth of field as if shot at f/1.8 focused on a person standing in the foreground (not shown), background strongly blurred",
+    "f/4": "Moderate depth of field as if shot at f/4 focused on a person in the foreground (not shown), background slightly soft",
+    "f/5.6": "Depth of field as if shot at f/5.6 focused on a person in the foreground (not shown), background gently soft"
+  }},
+  { id: "color", title: "Color", multi: false, def: "Rec709", options: {
+    "Rec709": "Standard Rec.709 color with natural contrast and saturation",
+    "Log": "Flat low-contrast log-style image (similar to S-Log3) with lifted shadows, protected highlights and low saturation, ready for color grading"
+  }}
+];
+
+const state = {};
+function resetState() {
+  GROUPS.forEach(g => { state[g.id] = g.multi ? [...g.def] : g.def; });
+  document.getElementById("notas").value = "";
+}
+
+function render() {
+  const root = document.getElementById("groups");
+  root.innerHTML = "";
+  GROUPS.forEach(g => {
+    const wrap = document.createElement("div");
+    wrap.className = "group";
+    wrap.innerHTML = `<div class="group-head"><span class="group-title">${g.title}</span>${g.hint ? `<span class="group-hint">${g.hint}</span>` : ""}</div>`;
+    const chips = document.createElement("div");
+    chips.className = "chips";
+    Object.keys(g.options).forEach(opt => {
+      const b = document.createElement("button");
+      b.className = "chip";
+      b.textContent = opt;
+      const on = g.multi ? state[g.id].includes(opt) : state[g.id] === opt;
+      if (on) b.classList.add("on");
+      b.onclick = () => toggle(g, opt);
+      chips.appendChild(b);
+    });
+    wrap.appendChild(chips);
+    root.appendChild(wrap);
+  });
+  updatePrompt();
+}
+
+function toggle(g, opt) {
+  if (!g.multi) {
+    state[g.id] = opt;
+  } else {
+    let cur = state[g.id];
+    if (g.id === "ventanas" && opt === "Ninguna") {
+      cur = cur.includes("Ninguna") ? [] : ["Ninguna"];
+    } else if (cur.includes(opt)) {
+      cur = cur.filter(x => x !== opt);
+    } else {
+      cur = cur.filter(x => x !== "Ninguna").concat(opt);
+    }
+    state[g.id] = cur;
+  }
+  render();
+}
+
+function t(id, key) { return GROUPS.find(g => g.id === id).options[key]; }
+
+function buildPrompt() {
+  const v = state.ventanas;
+  const ven = (v.length === 0 || v.includes("Ninguna"))
+    ? "No visible windows"
+    : "Large windows on the " + v.map(x => t("ventanas", x)).join(" and ") + " letting in natural daylight";
+  const ele = state.elementos.length
+    ? "Include " + state.elementos.map(x => t("elementos", x)).join(", ") + ". "
+    : "";
+  const notas = document.getElementById("notas").value.trim();
+  return "Photorealistic background plate for green-screen compositing: "
+    + t("espacio", state.espacio) + ", " + t("amplitud", state.amplitud) + ". "
+    + ven + ". " + ele
+    + "Lighting: " + t("luz", state.luz) + ". "
+    + "Camera: " + t("altura", state.altura) + ", " + t("focal", state.focal) + ", " + t("plano", state.plano) + ". "
+    + t("desenfoque", state.desenfoque) + ". "
+    + t("color", state.color) + ". "
+    + "Style: clean and premium, palette mainly white with natural light wood tones, small red accents only from design objects, very little green. "
+    + "Empty scene with no people, no text and no logos. 16:9 aspect ratio, 4K resolution."
+    + (notas ? " Additional details: " + notas + "." : "");
+}
+
+function updatePrompt() { document.getElementById("prompt").textContent = buildPrompt(); }
+
+const HKEY = "fondos-ia-history";
+function loadHistory() { try { return JSON.parse(localStorage.getItem(HKEY)) || []; } catch (e) { return []; } }
+function saveHistory(list) { try { localStorage.setItem(HKEY, JSON.stringify(list)); } catch (e) {} }
+function renderHistory() {
+  const list = loadHistory();
+  const root = document.getElementById("history");
+  if (!list.length) { root.innerHTML = '<p class="empty">Aún no has copiado ningún prompt en este navegador.</p>'; return; }
+  root.innerHTML = "";
+  list.forEach(item => {
+    const row = document.createElement("div");
+    row.className = "h-item";
+    const txt = document.createElement("div"); txt.className = "h-text"; txt.textContent = item.p;
+    const date = document.createElement("div"); date.className = "h-date"; date.textContent = item.d;
+    const b = document.createElement("button"); b.className = "btn btn-secondary"; b.textContent = "Copiar";
+    b.onclick = () => copyText(item.p, false);
+    row.append(txt, date, b);
+    root.appendChild(row);
+  });
+}
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg; el.classList.add("show");
+  setTimeout(() => el.classList.remove("show"), 1600);
+}
+
+async function copyText(text, addToHistory) {
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try { ok = document.execCommand("copy"); } catch (e2) {}
+    ta.remove();
+  }
+  toast(ok ? "Prompt copiado" : "No se pudo copiar: selecciónalo a mano");
+  if (ok && addToHistory) {
+    const d = new Date();
+    const stamp = d.toLocaleDateString("es-ES") + " " + d.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
+    const list = loadHistory().filter(x => x.p !== text);
+    list.unshift({ p: text, d: stamp });
+    saveHistory(list.slice(0, 10));
+    renderHistory();
+  }
+}
+
+document.getElementById("copy").onclick = () => copyText(buildPrompt(), true);
+document.getElementById("reset").onclick = () => { resetState(); render(); };
+document.getElementById("notas").addEventListener("input", updatePrompt);
+
+resetState();
+render();
+renderHistory();
+</script>
+</body>
+</html>
