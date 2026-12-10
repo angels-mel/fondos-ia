@@ -86,6 +86,8 @@
   .btn-primary { background: var(--accent); color: #fff; }
   .btn-secondary { background: #fff; color: var(--text); border: 1px solid var(--line); }
   .btn-ghost { background: transparent; color: var(--muted); padding: 8px 8px; }
+  .notice { display: none; background: #ecfdf3; border: 1px solid #a7f3c4; color: #14532d; border-radius: 8px; padding: 8px 10px; font-size: 12px; line-height: 1.45; margin-bottom: 12px; }
+  .notice.show { display: block; }
   .history { margin-top: 10px; }
   .history summary { font-size: 12px; font-weight: 600; cursor: pointer; margin-bottom: 8px; }
   .h-item { border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 10px; margin-bottom: 6px; display: flex; gap: 10px; align-items: flex-start; }
@@ -116,9 +118,10 @@
       <div class="result">
         <div class="btns">
           <button class="btn btn-primary" id="copy">Copiar prompt</button>
-          <a class="btn btn-secondary" href="https://app.notion.com/p/4325e6e051ee818e884eef4d43817f97" target="_blank" rel="noopener">Guardar en histórico ↗</a>
+          <button class="btn btn-secondary" id="save">Guardar en histórico</button>
           <button class="btn btn-ghost" id="reset">Reiniciar</button>
         </div>
+        <div class="notice" id="notice">✅ Prompt copiado. Ahora baja a la base de datos <b>Fondos IA</b>, abre la pestaña <b>Nueva creación</b>, pega el prompt en <b>Prompt usado</b> y sube el JPG 4K en <b>Imagen</b>.</div>
         <div class="result-title">Prompt</div>
         <div class="result-hint">Cada color corresponde a una sección. Haz clic en cualquier parte del prompt para editarla a mano. Si vuelves a cambiar esa sección con los botones, se pierde tu edición.</div>
         <p id="prompt"></p>
@@ -395,6 +398,7 @@ async function copyText(text, addToHistory) {
 }
 
 document.getElementById("copy").onclick = () => copyText(promptText(), true);
+document.getElementById("save").onclick = async () => { await copyText(promptText(), true); document.getElementById("notice").classList.add("show"); };
 document.getElementById("reset").onclick = () => { resetState(); renderGroups(); renderPrompt(); };
 document.getElementById("notas").addEventListener("input", () => { delete overrides.notas; renderPrompt(); });
 
