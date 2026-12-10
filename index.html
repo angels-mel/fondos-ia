@@ -31,7 +31,7 @@
   .group.wide { grid-column: 1 / -1; }
   .group-head { display: flex; align-items: center; gap: 6px; margin-bottom: 5px; }
   .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
-  .group-title { font-weight: 600; font-size: 12px; }
+  .group-title { font-weight: 600; font-size: 12px; white-space: nowrap; }
   .group-hint { color: var(--muted); font-size: 11px; }
   .chips { display: flex; flex-wrap: wrap; gap: 5px; }
   .chip {
@@ -118,12 +118,11 @@
       <div class="result">
         <div class="btns">
           <button class="btn btn-primary" id="copy">Copiar prompt</button>
-          <button class="btn btn-secondary" id="save">Guardar en histórico</button>
+          <button class="btn btn-secondary" id="dice">🎲 Nueva variación</button>
           <button class="btn btn-ghost" id="reset">Reiniciar</button>
         </div>
-        <div class="notice" id="notice">✅ Prompt copiado. Ahora baja a la base de datos <b>Fondos IA</b>, abre la pestaña <b>Nueva creación</b>, pega el prompt en <b>Prompt usado</b> y sube el JPG 4K en <b>Imagen</b>.</div>
         <div class="result-title">Prompt</div>
-        <div class="result-hint">Cada color corresponde a una sección. Haz clic en cualquier parte del prompt para editarla a mano. Si vuelves a cambiar esa sección con los botones, se pierde tu edición.</div>
+        <div class="result-hint">Cada color corresponde a una sección. Haz clic en cualquier parte del prompt para editarla a mano. Si vuelves a cambiar esa sección con los botones, se pierde tu edición. Para que Gemini no repita la imagen, abre un chat nuevo en cada generación.</div>
         <p id="prompt"></p>
       </div>
       <details class="history">
@@ -226,8 +225,27 @@ const GROUPS = [
   { id: "color", title: "Color", color: "#0d9488", multi: false, def: "Rec709", options: {
     "Rec709": "Standard Rec.709 color with natural contrast and saturation",
     "Log": "Flat low-contrast log-style image (similar to S-Log3) with lifted shadows, protected highlights and low saturation, ready for color grading"
-  }}
+  }},
+  { id: "variacion", title: "Variación aleatoria", color: "#475569", wide: true, multi: false, hint: "añade detalles al azar (suelo, paredes, techo, arquitectura, distribución, decoración, textiles, luz) · 🎲 o «Sí» para cambiarlos", def: "Sí", options: { "Sí": "", "No": "" }}
 ];
+const POOLS = {
+  suelo: ["light oak herringbone parquet floor", "polished concrete floor", "wide-plank white oak floor", "subtle terrazzo floor", "pale natural stone floor", "smooth microcement floor", "light chevron parquet floor", "large pale porcelain tiles", "whitewashed pine floorboards", "light grey poured resin floor", "warm honey-toned oak floor", "pale travertine floor"],
+  pared: ["white plaster walls", "a white-painted brick wall", "light wood slat wall panels", "softly textured limewash walls", "white paneled walls with subtle molding", "smooth off-white walls", "a feature wall in pale oak veneer", "white tongue-and-groove wall paneling", "warm white walls with a light wood wainscot", "pale sand-colored micro-plaster walls", "white walls with recessed wooden shelving", "a light grey concrete wall with smooth finish"],
+  techo: ["a smooth white ceiling", "exposed light wooden ceiling beams", "a white coffered ceiling", "a high white ceiling with skylights", "a light wood slatted ceiling", "an exposed white-painted concrete ceiling", "a vaulted white ceiling", "a ceiling with discreet linear light strips"],
+  arquitectura: ["high ceilings with slim black steel window frames", "an arched doorway leading to another room", "a structural column in the space", "a mezzanine visible in the back", "a staircase in the background", "a built-in shelving niche", "a glass partition revealing another room", "a wide opening to a second room in the background", "a low step dividing two levels", "a long corridor receding into the background", "a sliding wooden door half open", "a built-in window seat"],
+  distribucion: ["furniture arranged asymmetrically toward the left", "furniture grouped toward the right side", "an open central area with furniture along the walls", "the space divided into zones by a low shelf", "furniture placed in the mid-ground with an open foreground", "a central island of furniture with walking space around it", "furniture layered at different depths", "a symmetrical arrangement around the center", "a cozy corner arrangement in the back", "a long table running toward the background"],
+  decoracion: ["a ceramic vase with dried flowers", "a stack of design books", "a small red ceramic object as an accent", "a large framed abstract print", "a sculptural white table lamp", "a woven basket", "a minimalist wall clock", "a row of small ceramic pieces on a shelf", "a red designer chair as an accent", "a leaning oversized mirror", "a vinyl record player on a sideboard", "a bowl of lemons on a table", "a sculptural wooden object", "a small red vase", "a pinboard with sketches and photos"],
+  textiles: ["a cream wool rug", "linen cushions in off-white tones", "a light jute rug", "a soft boucle throw", "sheer white curtains", "a beige knitted blanket", "a textured cotton rug", "natural linen upholstery", "a striped neutral rug", "a light grey felt rug"],
+  luzextra: ["a pendant lamp above the table", "a warm table lamp switched on", "soft light bouncing off the walls", "a subtle wall sconce", "a paper lantern pendant", "gentle shadows from window frames on the floor", "a discreet track lighting system", "a globe pendant light"]
+};
+const COMBOS = Object.values(POOLS).reduce((n, a) => n * a.length, 1);
+let variation = "";
+const pick = a => a[Math.floor(Math.random() * a.length)];
+function reroll() {
+  const P = POOLS;
+  variation = "Unique details for this version: " + [pick(P.suelo), pick(P.pared), pick(P.techo), pick(P.arquitectura), pick(P.distribucion), pick(P.decoracion), pick(P.textiles), pick(P.luzextra)].join(", ");
+  delete overrides.variacion;
+}
 const FIXED = {
   intro: { color: "#71717a", text: "Photorealistic background plate for green-screen compositing:" },
   estilo: { color: "#71717a", text: "Style: clean and premium, palette mainly white with natural light wood tones, small red accents only from design objects, very little green. Empty scene with no people, no text and no logos. 16:9 aspect ratio, 4K resolution." }
@@ -287,6 +305,7 @@ function toggle(g, opt) {
     state[g.id] = cur;
   }
   delete overrides[g.id];
+  if (g.id === "variacion" && opt === "Sí") reroll();
   renderGroups();
   renderPrompt();
 }
@@ -314,6 +333,7 @@ function segments() {
     ["plano", t("plano", state.plano)], [null, ". "],
     ["desenfoque", t("desenfoque", state.desenfoque)], [null, ". "],
     ["color", t("color", state.color)], [null, ". "],
+    ...(state.variacion === "Sí" ? [["variacion", variation], [null, ". "]] : []),
     ["estilo", FIXED.estilo.text]
   );
   const notas = document.getElementById("notas").value.trim();
@@ -398,11 +418,13 @@ async function copyText(text, addToHistory) {
 }
 
 document.getElementById("copy").onclick = () => copyText(promptText(), true);
-document.getElementById("save").onclick = async () => { await copyText(promptText(), true); document.getElementById("notice").classList.add("show"); };
-document.getElementById("reset").onclick = () => { resetState(); renderGroups(); renderPrompt(); };
+document.getElementById("dice").onclick = () => { if (state.variacion === "No") { state.variacion = "Sí"; renderGroups(); } reroll(); renderPrompt(); toast("Nueva variación"); };
+document.getElementById("reset").onclick = () => { resetState(); reroll(); renderGroups(); renderPrompt(); };
 document.getElementById("notas").addEventListener("input", () => { delete overrides.notas; renderPrompt(); });
 
+G("variacion").hint += " · " + COMBOS.toLocaleString("es-ES") + " combinaciones";
 resetState();
+reroll();
 renderGroups();
 renderPrompt();
 renderHistory();
