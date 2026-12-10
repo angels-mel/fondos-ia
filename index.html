@@ -12,7 +12,6 @@
     --text: #18181b;
     --muted: #71717a;
     --accent: #e51943;
-    --accent-soft: #fde8ec;
     --radius: 10px;
   }
   * { box-sizing: border-box; }
@@ -21,56 +20,63 @@
     font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
     background: var(--bg);
     color: var(--text);
-    font-size: 14px;
+    font-size: 13px;
   }
-  .wrap { max-width: 860px; margin: 0 auto; padding: 24px 20px 40px; }
-  h1 { font-size: 20px; margin: 0 0 4px; }
-  .sub { color: var(--muted); margin: 0 0 24px; }
-  .group { padding: 14px 0; border-bottom: 1px solid var(--line); }
-  .group-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 10px; }
-  .group-title { font-weight: 600; font-size: 14px; }
-  .group-hint { color: var(--muted); font-size: 12px; }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 12px 16px 16px; }
+  h1 { font-size: 16px; margin: 0 0 2px; }
+  .sub { color: var(--muted); margin: 0 0 10px; font-size: 12px; }
+  .layout { display: grid; grid-template-columns: 1fr 380px; gap: 20px; align-items: start; }
+  #groups { display: grid; grid-template-columns: 1fr 1fr; column-gap: 20px; }
+  .group { padding: 7px 0; border-bottom: 1px solid var(--line); }
+  .group.wide { grid-column: 1 / -1; }
+  .group-head { display: flex; align-items: center; gap: 6px; margin-bottom: 5px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+  .group-title { font-weight: 600; font-size: 12px; }
+  .group-hint { color: var(--muted); font-size: 11px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; }
   .chip {
     border: 1px solid var(--line);
     background: var(--bg);
     color: var(--text);
     border-radius: 999px;
-    padding: 7px 14px;
-    font-size: 13px;
+    padding: 4px 10px;
+    font-size: 12px;
     cursor: pointer;
     transition: all .12s ease;
     font-family: inherit;
   }
   .chip:hover { border-color: #a1a1aa; }
-  .chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .chip.on { color: #fff; }
   textarea {
     width: 100%;
-    min-height: 64px;
+    min-height: 44px;
     border: 1px solid var(--line);
     border-radius: var(--radius);
-    padding: 10px 12px;
+    padding: 8px 10px;
     font-family: inherit;
-    font-size: 13px;
+    font-size: 12px;
     resize: vertical;
   }
-  textarea:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+  textarea:focus { outline: none; border-color: #a1a1aa; }
+  .side { position: sticky; top: 8px; }
   .result {
-    margin-top: 24px;
     background: var(--panel);
     border: 1px solid var(--line);
     border-radius: var(--radius);
-    padding: 16px;
+    padding: 14px;
   }
-  .result-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; flex-wrap: wrap; }
-  .result-title { font-weight: 600; }
-  #prompt { white-space: pre-wrap; line-height: 1.55; font-size: 13px; margin: 0; }
-  .btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .result-title { font-weight: 600; margin-bottom: 4px; }
+  .result-hint { color: var(--muted); font-size: 11px; margin-bottom: 10px; }
+  #prompt { line-height: 1.7; font-size: 12px; margin: 0; }
+  #prompt .seg { border-radius: 4px; padding: 1px 3px; outline: none; cursor: text; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  #prompt .seg:focus { box-shadow: 0 0 0 1.5px currentColor; }
+  #prompt .seg.edited { text-decoration: underline dotted; }
+  .btns { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
   .btn {
     border: none;
     border-radius: 8px;
-    padding: 9px 16px;
-    font-size: 13px;
+    padding: 8px 14px;
+    font-size: 12px;
     font-weight: 600;
     cursor: pointer;
     font-family: inherit;
@@ -79,27 +85,17 @@
   }
   .btn-primary { background: var(--accent); color: #fff; }
   .btn-secondary { background: #fff; color: var(--text); border: 1px solid var(--line); }
-  .btn-ghost { background: transparent; color: var(--muted); padding: 9px 10px; }
-  .history { margin-top: 28px; }
-  .history h2 { font-size: 15px; margin: 0 0 10px; }
-  .h-item {
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    padding: 10px 12px;
-    margin-bottom: 8px;
-    display: flex;
-    gap: 12px;
-    align-items: flex-start;
-  }
-  .h-text { flex: 1; font-size: 12px; color: var(--muted); line-height: 1.45; max-height: 3.2em; overflow: hidden; }
-  .h-date { font-size: 11px; color: var(--muted); white-space: nowrap; }
-  .empty { color: var(--muted); font-size: 12px; }
-  .toast {
-    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-    background: var(--text); color: #fff; padding: 8px 14px; border-radius: 8px;
-    font-size: 13px; opacity: 0; transition: opacity .2s; pointer-events: none;
-  }
+  .btn-ghost { background: transparent; color: var(--muted); padding: 8px 8px; }
+  .history { margin-top: 10px; }
+  .history summary { font-size: 12px; font-weight: 600; cursor: pointer; margin-bottom: 8px; }
+  .h-item { border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 10px; margin-bottom: 6px; display: flex; gap: 10px; align-items: flex-start; }
+  .h-text { flex: 1; font-size: 11px; color: var(--muted); line-height: 1.45; max-height: 3em; overflow: hidden; }
+  .h-date { font-size: 10px; color: var(--muted); white-space: nowrap; }
+  .empty { color: var(--muted); font-size: 11px; }
+  .toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: var(--text); color: #fff; padding: 8px 14px; border-radius: 8px; font-size: 12px; opacity: 0; transition: opacity .2s; pointer-events: none; }
   .toast.show { opacity: 1; }
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } .side { position: static; } }
+  @media (max-width: 560px) { #groups { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -107,105 +103,156 @@
   <h1>Generador de fondos IA</h1>
   <p class="sub">Elige las opciones, copia el prompt y pégalo en Gemini.</p>
 
-  <div id="groups"></div>
-
-  <div class="group">
-    <div class="group-head"><span class="group-title">Notas extra</span><span class="group-hint">opcional · se añade al final del prompt</span></div>
-    <textarea id="notas" placeholder="Ej.: suelo de microcemento, cuadro abstracto en la pared del fondo…"></textarea>
-  </div>
-
-  <div class="result">
-    <div class="result-head">
-      <span class="result-title">Prompt</span>
-      <div class="btns">
-        <button class="btn btn-ghost" id="reset">Reiniciar</button>
-        <a class="btn btn-secondary" id="save" href="https://app.notion.com/p/4325e6e051ee818e884eef4d43817f97" target="_blank" rel="noopener">Guardar en histórico ↗</a>
-        <button class="btn btn-primary" id="copy">Copiar prompt</button>
+  <div class="layout">
+    <div>
+      <div id="groups"></div>
+      <div class="group wide">
+        <div class="group-head"><span class="dot" style="background:#52525b"></span><span class="group-title">Notas extra</span><span class="group-hint">opcional · se añade al final del prompt</span></div>
+        <textarea id="notas" placeholder="Ej.: suelo de microcemento, cuadro abstracto en la pared del fondo…"></textarea>
       </div>
     </div>
-    <p id="prompt"></p>
-  </div>
 
-  <div class="history">
-    <h2>Últimos prompts copiados</h2>
-    <div id="history"></div>
+    <div class="side">
+      <div class="result">
+        <div class="btns">
+          <button class="btn btn-primary" id="copy">Copiar prompt</button>
+          <a class="btn btn-secondary" href="https://app.notion.com/p/4325e6e051ee818e884eef4d43817f97" target="_blank" rel="noopener">Guardar en histórico ↗</a>
+          <button class="btn btn-ghost" id="reset">Reiniciar</button>
+        </div>
+        <div class="result-title">Prompt</div>
+        <div class="result-hint">Cada color corresponde a una sección. Haz clic en cualquier parte del prompt para editarla a mano. Si vuelves a cambiar esa sección con los botones, se pierde tu edición.</div>
+        <p id="prompt"></p>
+      </div>
+      <details class="history">
+        <summary>Últimos prompts copiados</summary>
+        <div id="history"></div>
+      </details>
+    </div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
 
 <script>
 const GROUPS = [
-  { id: "espacio", title: "Espacio", multi: false, def: "Casa", options: {
+  { id: "espacio", title: "Espacio", color: "#e51943", wide: true, multi: false, def: "Casa", options: {
     "Casa": "a bright contemporary home living room",
+    "Home office": "a cozy home office corner in a modern apartment",
+    "Cocina abierta": "a modern open-plan kitchen and dining area",
+    "Ático": "a bright attic loft with skylights and sloped ceilings",
     "Estudio": "a minimalist creative studio",
+    "Taller creativo": "a creative workshop with large worktables",
+    "Estudio de podcast": "a small podcast studio with acoustic panels",
     "Oficina": "a modern open-plan office",
+    "Coworking": "a lively modern coworking space",
+    "Sala de reuniones": "a modern meeting room",
+    "Recepción": "a modern office reception and lobby area",
+    "Zona de descanso": "an office break area with soft seating",
     "Loft": "an industrial-chic loft",
-    "Sala de reuniones": "a modern meeting room"
+    "Cafetería": "a bright specialty coffee shop interior",
+    "Biblioteca": "a contemporary library reading room",
+    "Jardín interior": "a bright interior space with an indoor garden and glass ceiling"
   }},
-  { id: "amplitud", title: "Amplitud", multi: false, def: "Profunda", options: {
+  { id: "amplitud", title: "Amplitud", color: "#ea7a0a", multi: false, def: "Profunda", options: {
     "Íntima": "a compact and intimate space",
     "Media": "a medium-sized room with moderate depth",
     "Profunda": "a very deep space with a strong sense of depth and a receding background"
   }},
-  { id: "ventanas", title: "Ventanas", multi: true, hint: "puedes elegir varias", def: ["Izquierda"], options: {
+  { id: "orden", title: "Nivel de orden", color: "#a16207", multi: false, def: "Ordenado", options: {
+    "Impecable": "Everything is perfectly tidy and staged, like a catalog shoot",
+    "Ordenado": "Tidy and clean, with only a few natural personal touches",
+    "Vivido": "Lived-in and authentic: clearly a place where people work every day, with a few papers, a coffee mug, a jacket on a chair and small everyday objects, but still clean and pleasant",
+    "Caos creativo": "Busy creative mess with notes, sketches, open books and tools around, while still looking attractive"
+  }},
+  { id: "ventanas", title: "Ventanas", color: "#2563eb", multi: true, hint: "varias · «Ninguna» anula las demás", def: ["Izquierda"], options: {
     "Izquierda": "left side",
     "Derecha": "right side",
     "Fondo": "back wall",
     "Ninguna": ""
   }},
-  { id: "elementos", title: "Elementos", multi: true, hint: "puedes elegir varios", def: [], options: {
-    "Plantas": "a few subtle green plants (not dominant)",
-    "Lámpara roja de diseño": "a red designer lamp as the only color accent",
-    "Estantería": "a light wooden bookshelf",
-    "Sofá": "a neutral-toned sofa",
-    "Mesa de madera": "a light oak wooden table"
-  }},
-  { id: "luz", title: "Luz", multi: false, def: "Mañana", options: {
+  { id: "luz", title: "Luz", color: "#ca8a04", multi: false, def: "Mañana", options: {
     "Mañana": "soft morning daylight",
     "Mediodía": "bright neutral midday daylight",
     "Atardecer": "warm golden-hour light",
-    "Nublado": "soft diffused overcast light"
+    "Nublado": "soft diffused overcast light",
+    "Noche cálida": "evening scene lit by warm practical lamps"
   }},
-  { id: "altura", title: "Cámara · altura", multi: false, def: "Ojos 1.6 m", options: {
+  { id: "elementos", title: "Elementos", color: "#16a34a", wide: true, multi: true, hint: "puedes elegir varios", def: [], options: {
+    "Plantas": "a few subtle green plants (not dominant)",
+    "Lámpara roja de diseño": "a red designer lamp as the only color accent",
+    "Lámpara de pie": "a minimalist floor lamp",
+    "Estantería con libros": "a light wooden bookshelf with books and objects",
+    "Sofá": "a neutral-toned sofa",
+    "Butaca de diseño": "a designer lounge armchair",
+    "Mesa de madera": "a light oak wooden table",
+    "Escritorio con portátil": "a desk with an open laptop",
+    "Monitores": "a desk setup with external monitors",
+    "Sillas de diseño": "designer chairs",
+    "Mesa de reuniones": "a large meeting table with chairs",
+    "Pizarra / whiteboard": "a whiteboard with handwritten notes",
+    "Post-its": "colorful sticky notes on a wall or glass",
+    "Cuadros en la pared": "framed abstract artwork on the walls",
+    "Alfombra": "a textured neutral rug",
+    "Cojines y mantas": "soft cushions and a throw blanket",
+    "Tazas de café": "a couple of coffee mugs",
+    "Cocina al fondo": "an open kitchen visible in the background",
+    "Cristaleras interiores": "glass partitions dividing the space",
+    "Cortinas de lino": "light linen curtains"
+  }},
+  { id: "altura", title: "Cámara · altura", color: "#7c3aed", multi: false, def: "Ojos 1.6 m", options: {
     "Baja 1 m": "low camera height around 1 m",
     "Ojos 1.6 m": "eye-level camera around 1.6 m",
     "Alta 2 m": "high camera around 2 m looking slightly down"
   }},
-  { id: "focal", title: "Cámara · focal", multi: false, def: "35 mm", options: {
+  { id: "focal", title: "Cámara · focal", color: "#9333ea", multi: false, def: "35 mm", options: {
     "24 mm": "24mm lens",
     "35 mm": "35mm lens",
-    "50 mm": "50mm lens"
+    "50 mm": "50mm lens",
+    "85 mm": "85mm lens"
   }},
-  { id: "plano", title: "Plano", multi: false, def: "Frontal", options: {
+  { id: "plano", title: "Plano", color: "#c026d3", multi: false, def: "Frontal", options: {
     "Frontal": "frontal symmetrical one-point perspective",
     "Ligero ángulo izq": "camera angled slightly to the left",
     "Ligero ángulo der": "camera angled slightly to the right"
   }},
-  { id: "desenfoque", title: "Desenfoque del fondo", multi: false, def: "Cero desenfoque", options: {
+  { id: "desenfoque", title: "Desenfoque del fondo", color: "#0891b2", multi: false, def: "Cero desenfoque", options: {
     "Cero desenfoque": "Deep depth of field, everything in sharp focus, no background blur",
     "f/1.8": "Shallow depth of field as if shot at f/1.8 focused on a person standing in the foreground (not shown), background strongly blurred",
     "f/4": "Moderate depth of field as if shot at f/4 focused on a person in the foreground (not shown), background slightly soft",
     "f/5.6": "Depth of field as if shot at f/5.6 focused on a person in the foreground (not shown), background gently soft"
   }},
-  { id: "color", title: "Color", multi: false, def: "Rec709", options: {
+  { id: "color", title: "Color", color: "#0d9488", multi: false, def: "Rec709", options: {
     "Rec709": "Standard Rec.709 color with natural contrast and saturation",
     "Log": "Flat low-contrast log-style image (similar to S-Log3) with lifted shadows, protected highlights and low saturation, ready for color grading"
   }}
 ];
+const FIXED = {
+  intro: { color: "#71717a", text: "Photorealistic background plate for green-screen compositing:" },
+  estilo: { color: "#71717a", text: "Style: clean and premium, palette mainly white with natural light wood tones, small red accents only from design objects, very little green. Empty scene with no people, no text and no logos. 16:9 aspect ratio, 4K resolution." }
+};
 
 const state = {};
+let overrides = {};
+const G = id => GROUPS.find(g => g.id === id);
+const t = (id, key) => G(id).options[key];
+
 function resetState() {
   GROUPS.forEach(g => { state[g.id] = g.multi ? [...g.def] : g.def; });
+  overrides = {};
   document.getElementById("notas").value = "";
 }
 
-function render() {
+function tint(hex, a) {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`;
+}
+
+function renderGroups() {
   const root = document.getElementById("groups");
   root.innerHTML = "";
   GROUPS.forEach(g => {
     const wrap = document.createElement("div");
-    wrap.className = "group";
-    wrap.innerHTML = `<div class="group-head"><span class="group-title">${g.title}</span>${g.hint ? `<span class="group-hint">${g.hint}</span>` : ""}</div>`;
+    wrap.className = "group" + (g.wide ? " wide" : "");
+    wrap.innerHTML = `<div class="group-head"><span class="dot" style="background:${g.color}"></span><span class="group-title">${g.title}</span>${g.hint ? `<span class="group-hint">${g.hint}</span>` : ""}</div>`;
     const chips = document.createElement("div");
     chips.className = "chips";
     Object.keys(g.options).forEach(opt => {
@@ -213,14 +260,13 @@ function render() {
       b.className = "chip";
       b.textContent = opt;
       const on = g.multi ? state[g.id].includes(opt) : state[g.id] === opt;
-      if (on) b.classList.add("on");
+      if (on) { b.classList.add("on"); b.style.background = g.color; b.style.borderColor = g.color; }
       b.onclick = () => toggle(g, opt);
       chips.appendChild(b);
     });
     wrap.appendChild(chips);
     root.appendChild(wrap);
   });
-  updatePrompt();
 }
 
 function toggle(g, opt) {
@@ -237,33 +283,71 @@ function toggle(g, opt) {
     }
     state[g.id] = cur;
   }
-  render();
+  delete overrides[g.id];
+  renderGroups();
+  renderPrompt();
 }
 
-function t(id, key) { return GROUPS.find(g => g.id === id).options[key]; }
-
-function buildPrompt() {
+// Returns list of [segmentId | null, text]; null = plain separator
+function segments() {
   const v = state.ventanas;
   const ven = (v.length === 0 || v.includes("Ninguna"))
     ? "No visible windows"
     : "Large windows on the " + v.map(x => t("ventanas", x)).join(" and ") + " letting in natural daylight";
-  const ele = state.elementos.length
-    ? "Include " + state.elementos.map(x => t("elementos", x)).join(", ") + ". "
-    : "";
+  const segs = [
+    ["intro", FIXED.intro.text], [null, " "],
+    ["espacio", t("espacio", state.espacio)], [null, ", "],
+    ["amplitud", t("amplitud", state.amplitud)], [null, ". "],
+    ["ventanas", ven], [null, ". "]
+  ];
+  if (state.elementos.length) {
+    segs.push(["elementos", "Include " + state.elementos.map(x => t("elementos", x)).join(", ")], [null, ". "]);
+  }
+  segs.push(
+    ["orden", t("orden", state.orden)], [null, ". "],
+    ["luz", "Lighting: " + t("luz", state.luz)], [null, ". Camera: "],
+    ["altura", t("altura", state.altura)], [null, ", "],
+    ["focal", t("focal", state.focal)], [null, ", "],
+    ["plano", t("plano", state.plano)], [null, ". "],
+    ["desenfoque", t("desenfoque", state.desenfoque)], [null, ". "],
+    ["color", t("color", state.color)], [null, ". "],
+    ["estilo", FIXED.estilo.text]
+  );
   const notas = document.getElementById("notas").value.trim();
-  return "Photorealistic background plate for green-screen compositing: "
-    + t("espacio", state.espacio) + ", " + t("amplitud", state.amplitud) + ". "
-    + ven + ". " + ele
-    + "Lighting: " + t("luz", state.luz) + ". "
-    + "Camera: " + t("altura", state.altura) + ", " + t("focal", state.focal) + ", " + t("plano", state.plano) + ". "
-    + t("desenfoque", state.desenfoque) + ". "
-    + t("color", state.color) + ". "
-    + "Style: clean and premium, palette mainly white with natural light wood tones, small red accents only from design objects, very little green. "
-    + "Empty scene with no people, no text and no logos. 16:9 aspect ratio, 4K resolution."
-    + (notas ? " Additional details: " + notas + "." : "");
+  if (notas) segs.push([null, " "], ["notas", "Additional details: " + notas + "."]);
+  return segs;
 }
 
-function updatePrompt() { document.getElementById("prompt").textContent = buildPrompt(); }
+function colorOf(id) {
+  if (id === "notas") return "#52525b";
+  if (FIXED[id]) return FIXED[id].color;
+  return G(id).color;
+}
+
+function renderPrompt() {
+  const root = document.getElementById("prompt");
+  root.innerHTML = "";
+  segments().forEach(([id, text]) => {
+    if (!id) { root.appendChild(document.createTextNode(text)); return; }
+    const s = document.createElement("span");
+    s.className = "seg";
+    s.contentEditable = "true";
+    s.spellcheck = false;
+    const c = colorOf(id);
+    s.style.background = tint(c, 0.13);
+    s.style.color = id === "intro" || id === "estilo" ? "#3f3f46" : c;
+    const hasOverride = Object.prototype.hasOwnProperty.call(overrides, id);
+    s.textContent = hasOverride ? overrides[id] : text;
+    if (hasOverride) s.classList.add("edited");
+    s.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); s.blur(); } });
+    s.addEventListener("input", () => { overrides[id] = s.textContent; s.classList.add("edited"); });
+    root.appendChild(s);
+  });
+}
+
+function promptText() {
+  return document.getElementById("prompt").textContent.replace(/\s+/g, " ").trim();
+}
 
 const HKEY = "fondos-ia-history";
 function loadHistory() { try { return JSON.parse(localStorage.getItem(HKEY)) || []; } catch (e) { return []; } }
@@ -310,12 +394,13 @@ async function copyText(text, addToHistory) {
   }
 }
 
-document.getElementById("copy").onclick = () => copyText(buildPrompt(), true);
-document.getElementById("reset").onclick = () => { resetState(); render(); };
-document.getElementById("notas").addEventListener("input", updatePrompt);
+document.getElementById("copy").onclick = () => copyText(promptText(), true);
+document.getElementById("reset").onclick = () => { resetState(); renderGroups(); renderPrompt(); };
+document.getElementById("notas").addEventListener("input", () => { delete overrides.notas; renderPrompt(); });
 
 resetState();
-render();
+renderGroups();
+renderPrompt();
 renderHistory();
 </script>
 </body>
